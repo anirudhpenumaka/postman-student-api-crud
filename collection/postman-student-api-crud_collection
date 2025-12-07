@@ -1,0 +1,290 @@
+{
+	"info": {
+		"_postman_id": "bf67867a-6db3-4097-8b30-e3e9ebf3960b",
+		"name": "postman-student-api-crud",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47829721",
+		"_collection_link": "https://www.postman.com/anirudh-s-team/workspace/1172b53e-3aca-4b3a-916e-315891d46482/collection/47829721-bf67867a-6db3-4097-8b30-e3e9ebf3960b?action=share&source=collection_link&creator=47829721"
+	},
+	"item": [
+		{
+			"name": "All Books",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", () => {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"let res = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Response is an array\", () => {\r",
+							"    pm.expect(res).to.be.an(\"array\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"At least 10 books exist\", () => {\r",
+							"    pm.expect(res.length).to.be.greaterThan(10);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/Books",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"Books"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CREATE Book",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let res = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Status code is 200 or 201\", () => {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Title is correct\", () => {\r",
+							"    pm.expect(res.title).to.eql(\"Automation Book\");\r",
+							"});\r",
+							"\r",
+							"// Save ID to environment\r",
+							"pm.environment.set(\"bookId\", res.id);\r",
+							"\r",
+							"pm.test(\"Book ID saved\", () => {\r",
+							"    pm.expect(pm.environment.get(\"bookId\").toString()).to.eql(\"999\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": 999,\r\n  \"title\": \"Automation Book\",\r\n  \"description\": \"Created using Postman\",\r\n  \"pageCount\": 250,\r\n  \"excerpt\": \"API Testing\",\r\n  \"publishDate\": \"2025-01-01T00:00:00Z\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/Books",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"Books"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Single Book — Request Details",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let res;\r",
+							"\r",
+							"try {\r",
+							"    res = pm.response.json();\r",
+							"} catch(e) {\r",
+							"    res = {};\r",
+							"}\r",
+							"\r",
+							"// Status can be 200 or 404 (API does not actually store newly created books)\r",
+							"pm.test(\"Status code is 200 or 404\", () => {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 404]);\r",
+							"});\r",
+							"\r",
+							"// If book exists, verify ID\r",
+							"if (pm.response.code === 200) {\r",
+							"    pm.test(\"Correct Book is returned\", () => {\r",
+							"        pm.expect(res.id).to.eql(Number(pm.environment.get(\"bookId\")));\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Book has a title\", () => {\r",
+							"        pm.expect(res.title).to.not.be.null;\r",
+							"    });\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/Books/{{bookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"Books",
+						"{{bookId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Book Details",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let res;\r",
+							"\r",
+							"try {\r",
+							"    res = pm.response.json();\r",
+							"} catch (e) {\r",
+							"    res = {};\r",
+							"}\r",
+							"\r",
+							"// Status code can be 200 (mock update success) or 404 (not found)\r",
+							"pm.test(\"Status code is 200 or 404\", () => {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 404]);\r",
+							"});\r",
+							"\r",
+							"// If book exists (API returns 200), validate fields\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    pm.test(\"Book ID is unchanged\", () => {\r",
+							"        pm.expect(res.id).to.eql(Number(pm.environment.get(\"bookId\")));\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Title is updated\", () => {\r",
+							"        pm.expect(res.title).to.eql(\"Updated Automation Book\");\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Description is updated\", () => {\r",
+							"        pm.expect(res.description).to.eql(\"This book was fully updated\");\r",
+							"    });\r",
+							"\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": 999,\r\n  \"title\": \"Updated Automation Book\",\r\n  \"description\": \"This book was fully updated\",\r\n  \"pageCount\": 300,\r\n  \"excerpt\": \"Updated excerpt\",\r\n  \"publishDate\": \"2025-01-01T00:00:00Z\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/Books/{{bookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"Books",
+						"{{bookId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Book Request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let code = pm.response.code;\r",
+							"\r",
+							"\r",
+							"pm.test(\"Status code is 200 or 404\", function () {\r",
+							"    pm.expect(code).to.be.oneOf([200, 404]);\r",
+							"});\r",
+							"\r",
+							"if (code === 200) {\r",
+							"    let res = pm.response.json();\r",
+							"\r",
+							"    pm.test(\"Correct book ID deleted\", () => {\r",
+							"        pm.expect(res.id).to.eql(Number(pm.environment.get(\"bookId\")));\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Message says deleted\", () => {\r",
+							"        pm.expect(res.title).to.eql(\"Automation Book\");\r",
+							"    });\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/Books/{{bookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"Books",
+						"{{bookId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
